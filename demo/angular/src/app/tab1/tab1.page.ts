@@ -22,6 +22,7 @@ import { CodeScanner } from '@rdlabo/capacitor-codescanner';
 export class Tab1Page implements OnInit {
   platform = inject(Platform)
   codes = signal<string[]>([]);
+  cameraError = signal('');
 
   ngOnInit(): void {
     CodeScanner.addListener('CodeScannerCatchEvent', (info) => {
@@ -30,11 +31,16 @@ export class Tab1Page implements OnInit {
   }
 
   async present(): Promise<void> {
-    await CodeScanner.present({
-      isMulti: false,
-      enableAutoLight: false,
-      enableCloseButton: this.platform.is('android'),
-      sheetScreenRatio: 0.3,
-    });
+    this.cameraError.set('');
+    try {
+      await CodeScanner.present({
+        isMulti: false,
+        enableAutoLight: false,
+        enableCloseButton: this.platform.is('android'),
+        sheetScreenRatio: 0.3,
+      });
+    } catch (error) {
+      this.cameraError.set(error instanceof Error ? error.message : String(error));
+    }
   }
 }
