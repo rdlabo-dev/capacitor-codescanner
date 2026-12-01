@@ -82,7 +82,7 @@ public class CodeScannerPlugin: CAPPlugin, AVCaptureMetadataOutputObjectsDelegat
         self.enableAutoLight = call.getBool("enableAutoLight", true)
         let enableCloseButton = call.getBool("enableCloseButton", true)
         DispatchQueue.main.async {
-            if let rootViewController = UIApplication.shared.keyWindow?.rootViewController {
+            if let rootViewController = self.bridge?.viewController {
                 // 検出エリア設定
                 let width: CGFloat = CGFloat(call.getFloat("detectionWidth") ?? 0.4)
                 let height: CGFloat = CGFloat(call.getFloat("detectionHeight") ?? 1)
@@ -92,12 +92,23 @@ public class CodeScannerPlugin: CAPPlugin, AVCaptureMetadataOutputObjectsDelegat
 
                 // 入力（背面カメラ）
                 if !self.isReady {
-                    let videoDevice = AVCaptureDevice.default(for: .video)
-                    let videoInput = try! AVCaptureDeviceInput(device: videoDevice!)
+                    guard let videoDevice = AVCaptureDevice.default(for: .video),
+                          let videoInput = try? AVCaptureDeviceInput(device: videoDevice),
+                          self.captureSession.canAddInput(videoInput) else {
+                        self.currentCall = nil
+                        call.reject("Camera unavailable")
+                        return
+                    }
                     self.captureSession.addInput(videoInput)
 
                     // 出力（メタデータ）
                     let metadataOutput = AVCaptureMetadataOutput()
+                    guard self.captureSession.canAddOutput(metadataOutput) else {
+                        self.captureSession.removeInput(videoInput)
+                        self.currentCall = nil
+                        call.reject("Camera output unavailable")
+                        return
+                    }
                     self.captureSession.addOutput(metadataOutput)
 
                     // コードを検出した際のデリゲート設定

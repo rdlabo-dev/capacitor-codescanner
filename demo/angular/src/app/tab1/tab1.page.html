@@ -7,6 +7,9 @@
 <ion-content>
   <section class="ion-padding ion-text-center">
     <ion-button color="danger" (click)="present()">撮影開始</ion-button>
+    @if (cameraError()) {
+      <p role="alert">{{ cameraError() }}</p>
+    }
   </section>
 
   <ion-list>
