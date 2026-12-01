@@ -7,7 +7,6 @@ import {
   IonContent,
   IonList,
   IonItem,
-  IonText,
   IonButton,
   IonLabel, Platform,
 } from '@ionic/angular/standalone';

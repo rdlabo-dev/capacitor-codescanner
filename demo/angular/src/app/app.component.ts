@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { Platform, IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
+import { Component } from '@angular/core';
+import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-root',
